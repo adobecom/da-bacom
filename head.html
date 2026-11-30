@@ -14,14 +14,17 @@
 
   const flagMeta = document.querySelector('meta[name="head-loaded"]');
   const headAlreadyLoaded = flagMeta.content === 'true';
+  const isC2 = document.querySelector('meta[name="foundation"]')?.content === 'c2';
 
   if (!headAlreadyLoaded) {
     const miloStyles = document.createElement('link');
     const miloUtils = document.createElement('link');
     const miloDecorate = document.createElement('link');
 
+    const miloStylesPath = isC2 ? `${LIBS}/c2/styles/styles.css` : `${LIBS}/styles/styles.css`;
+
     miloStyles.setAttribute('as', 'style');
-    miloStyles.setAttribute('href', `${libs}/styles/styles.css`);
+    miloStyles.setAttribute('href', miloStylesPath);
 
     [miloUtils, miloDecorate].forEach((tag) => {
       tag.setAttribute('crossorigin', 'true');
