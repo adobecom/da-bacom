@@ -212,6 +212,7 @@ export function getMarketoLibs(location = window.location, getMetadata = null) {
 const c2 = document.querySelector('meta[name="foundation"') || document.querySelector('meta[name="load-c2-styles"');
 
 (function loadStyles() {
+  console.log('test');
   const paths = [`${LIBS}/styles/styles.css`];
   if (c2) STYLES.push('/styles/styles-c2.css');
   if (STYLES) {
