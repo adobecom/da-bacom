@@ -1,5 +1,5 @@
 .semrush-widget {
   display: block;
-  max-width: var(--grid-container-width);
+  width: 100%;
   margin: 0 auto;
 }
