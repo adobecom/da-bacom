@@ -269,8 +269,6 @@ export const EVENT_LIBS = (() => {
   return `https://${branch}--event-libs--adobecom.aem.live/event-libs/${version}`;
 })();
 
-let eventsError;
-
 export async function loadPage() {
   const {
     loadArea, loadLana, setConfig, getConfig, createTag, getMetadata, getLocale, MILO_EVENTS,
@@ -278,13 +276,14 @@ export async function loadPage() {
   } = await import(`${LIBS}/utils/utils.js`);
 
   let eventUtils;
+  let eventLibsError;
   const eventMD = getMetadata('event-id');
 
-  if (eventMD) {
+  if (eventMD || getMetadata('with-event-libs') === 'true') {
     try {
       eventUtils = await import(`${EVENT_LIBS}/libs.js`);
     } catch (e) {
-      eventsError = [`Could not import event-libs. ${e}`, { tags: 'event-libs' }];
+      eventLibsError = `Could not import event-libs. ${e}`;
     }
   }
 
@@ -309,7 +308,7 @@ export async function loadPage() {
 
   let eventConfigItems;
 
-  if (eventUtils) {
+  if (eventMD && eventUtils) {
     eventConfigItems = {
       decorateArea: (area = document) => eventUtils?.decorateEvent(area),
       externalLibs: [
@@ -338,6 +337,7 @@ export async function loadPage() {
     endpoint: 'https://business.adobe.com/lana/ll',
     endpointStage: 'https://business.stage.adobe.com/lana/ll',
   });
+  if (eventLibsError) window.lana?.log(eventLibsError, { tags: 'event-libs', severity: 'error' });
   transformExlLinks(locale);
   injectMarqueePlayIcon(MILO_EVENTS);
 
@@ -417,7 +417,3 @@ loadPage();
   // eslint-disable-next-line import/no-cycle
   if (hasQE) import('./quick-edit.js').then((mod) => mod.default());
 })();
-
-if (eventsError) {
-  window.lana?.log([eventsError[0], eventsError[1]], { severity: 'error', tags: 'events' });
-}
