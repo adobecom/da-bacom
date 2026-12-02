@@ -211,11 +211,17 @@ export function getMarketoLibs(location = window.location, getMetadata = null) {
 
 (function loadStyles() {
   const isC2 = document.querySelector('meta[name="foundation"]')?.content === 'c2';
+  const paths = [];
   const miloStyles = isC2 ? `${LIBS}/c2/styles/styles.css` : `${LIBS}/styles/styles.css`;
-  const paths = [miloStyles];
-  // resources/it-starts-with-adobe mixes c1/c2, and so needs both style sheets.
   const { pathname } = new URL(window.location);
-  if (pathname.includes('it-starts-with-adobe') && isC2) paths.push(`${LIBS}/styles/styles.css`);
+
+  // resources/it-starts-with-adobe has a specific mix of styles
+  if (pathname.includes('it-starts-with-adobe')) {
+    paths.push(`${LIBS}/styles/styles.css`);
+    paths.push('/styles/styles-c2.css');
+  } else {
+    paths.push(miloStyles);
+  }
   if (STYLES) {
     paths.push(...(Array.isArray(STYLES) ? STYLES : [STYLES]));
   }
