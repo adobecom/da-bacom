@@ -24,6 +24,10 @@
   display: none;
 }
 
+:where(html:has(> head > meta[name='milo-c2-styles'][content='true']):has(> head > :is(meta[name='foundation'], meta[name='load-c2-styles']))) .global-footer div.feds-footer-logo {
+  display: none;
+}
+
 div[class*='-up'] .con-block.has-bg.text-block.text-list,
 .text-block.text-list {
   padding: var(--spacing-s) var(--spacing-xs);
