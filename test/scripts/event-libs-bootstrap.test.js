@@ -1,6 +1,8 @@
 import { expect } from '@esm-bundle/chai';
 
 const asModule = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
+const classicBlocks = ['event-agenda', 'events-form'];
+const c2Blocks = ['event-carousel', 'upcoming-sessions'];
 
 const miloMock = asModule(`
   export const MILO_EVENTS = {};
@@ -33,7 +35,8 @@ describe('event-libs page bootstrap', () => {
     const eventMock = asModule(`
       window.calls.push('import');
       ${fail ? "throw new Error('test import failure');" : ''}
-      export const EVENT_BLOCKS = ['event-agenda'];
+      export const EVENT_BLOCKS = ${JSON.stringify(classicBlocks)};
+      export const EVENT_BLOCKS_C2 = ${JSON.stringify(c2Blocks)};
       export const setEventConfig = ({ cmsType }) => window.calls.push('configure:' + cmsType);
       export const decorateEvent = (area) => window.calls.push(area === document ? 'decorate:page' : 'decorate:area');
       export const eventsDelayedActions = () => window.calls.push('delayed');
@@ -65,38 +68,54 @@ describe('event-libs page bootstrap', () => {
 
   afterEach(() => frame?.remove());
 
-  it('only imports without an event ID on exact opt-in, without enabling event behavior', async () => {
+  it('requires exact opt-in to register C2 event blocks without the event-page lifecycle', async () => {
     const { win, loadPage } = await bootstrap();
     expect(win.calls).to.deep.equal(['milo']);
     expect(win.miloConfig.externalLibs).to.be.undefined;
 
     setMetadata(frame, 'event-id', '');
+    setMetadata(frame, 'foundation', 'c2');
     const flag = setMetadata(frame, 'with-event-libs', 'off');
     await loadPage();
     flag.content = 'TRUE';
     await loadPage();
     expect(win.calls.splice(0)).to.deep.equal(['milo', 'milo', 'milo']);
+    expect(win.miloConfig.externalLibs).to.be.undefined;
 
     flag.content = 'true';
     await loadPage();
     expect(win.calls).to.deep.equal(['import', 'milo']);
-    expect(win.miloConfig.externalLibs).to.be.undefined;
+    expect(win.miloConfig.externalLibs).to.deep.equal([{ base: '/event-libs/v1/c2', blocks: c2Blocks }]);
   });
 
-  it('keeps event config, page/area decoration, and delayed actions for an event ID', async () => {
+  it('registers the classic event blocks on an opted-in page without C2 or an event ID', async () => {
     const { win, loadPage } = await bootstrap();
-    setMetadata(frame, 'with-event-libs', 'off');
-    setMetadata(frame, 'event-id', 'existing-event');
+    setMetadata(frame, 'with-event-libs', 'true');
     win.calls.length = 0;
     await loadPage();
 
-    expect(win.calls).to.deep.equal(['import', 'configure:DA', 'decorate:page', 'milo', 'decorate:area', 'delayed']);
-    expect(win.miloConfig.externalLibs).to.deep.equal([{ base: '/event-libs/v1', blocks: ['event-agenda'] }]);
+    expect(win.calls).to.deep.equal(['import', 'milo']);
+    expect(win.miloConfig.externalLibs).to.deep.equal([{ base: '/event-libs/v1', blocks: classicBlocks }]);
+  });
+
+  [false, true].forEach((optIn) => {
+    it(`keeps the existing event-ID lifecycle ${optIn ? 'with' : 'without'} opt-in`, async () => {
+      const { win, loadPage } = await bootstrap();
+      if (optIn) setMetadata(frame, 'with-event-libs', 'true');
+      setMetadata(frame, 'event-id', 'existing-event');
+      setMetadata(frame, 'foundation', 'c2');
+      win.calls.length = 0;
+      await loadPage();
+
+      expect(win.calls).to.deep.equal(['import', 'configure:DA', 'decorate:page', 'milo', 'decorate:area', 'delayed']);
+      expect(win.miloConfig.externalLibs).to.deep.equal([{ base: '/event-libs/v1', blocks: classicBlocks }]);
+    });
   });
 
   it('logs a failed opt-in import and still runs Milo without event config', async () => {
     const { win, loadPage } = await bootstrap({ fail: true });
     setMetadata(frame, 'with-event-libs', 'true');
+    setMetadata(frame, 'foundation', 'c2');
     win.calls.length = 0;
     await loadPage();
 

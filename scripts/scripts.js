@@ -318,6 +318,14 @@ export async function loadPage() {
         },
       ],
     };
+  } else if (eventUtils) {
+    const isC2 = getMetadata('foundation') === 'c2';
+    eventConfigItems = {
+      externalLibs: [{
+        base: isC2 ? `${EVENT_LIBS}/c2` : EVENT_LIBS,
+        blocks: isC2 ? eventUtils.EVENT_BLOCKS_C2 : eventUtils.EVENT_BLOCKS,
+      }],
+    };
   }
 
   const locale = getLocale(CONFIG.locales);
