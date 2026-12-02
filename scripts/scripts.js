@@ -9,7 +9,6 @@ export function setLibs(location) {
 }
 export const LIBS = setLibs(window.location);
 
-const STYLES = ['/styles/styles.css'];
 const CONFIG = {
   imsClientId: 'bacom',
   imsScope: 'AdobeID,openid,gnav,pps.read,firefly_api,additional_info.roles,read_organizations,account_cluster.read',
@@ -209,13 +208,11 @@ export function getMarketoLibs(location = window.location, getMetadata = null) {
   return branch.includes('--') ? `https://${branch}.aem.live/mkto` : `https://${branch}--da-marketo--adobecom.aem.live/mkto`;
 }
 
-const c2 = document.querySelector('meta[name="foundation"') || document.querySelector('meta[name="load-c2-styles"');
-
 (function loadStyles() {
-  const paths = [`${LIBS}/styles/styles.css`];
-  if (c2) STYLES.push('/styles/styles-c2.css');
-  if (STYLES) {
-    paths.push(...(Array.isArray(STYLES) ? STYLES : [STYLES]));
+  const miloC2Styles = document.head.querySelector('meta[name="milo-c2-styles"]')?.content === 'true';
+  const paths = [`${LIBS}${miloC2Styles ? '/c2' : ''}/styles/styles.css`, '/styles/styles.css'];
+  if (!miloC2Styles && document.querySelector('meta[name="foundation"], meta[name="load-c2-styles"]')) {
+    paths.push('/styles/styles-c2.css');
   }
   paths.forEach(loadStyle);
 }());
