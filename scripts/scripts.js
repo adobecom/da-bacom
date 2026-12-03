@@ -214,7 +214,9 @@ export function getMarketoLibs(location = window.location, getMetadata = null) {
   const paths = [];
   const miloStyles = isC2 ? `${LIBS}/c2/styles/styles.css` : `${LIBS}/styles/styles.css`;
   const { pathname } = new URL(window.location);
+  const skin = document.querySelector('meta[name="skin"]')?.content;
 
+  if (skin) paths.push(`${LIBS}/styles/skins/${skin}.css`);
   // resources/it-starts-with-adobe has a specific mix of styles
   if (pathname.includes('it-starts-with-adobe')) {
     paths.push(`${LIBS}/styles/styles.css`);
