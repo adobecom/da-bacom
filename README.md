@@ -28,6 +28,11 @@ http://localhost:6456
 5. You should see milo changes occuring on bacom pages.
 6. When needing to test on a bacom page while making a PR for milo, add the URL params: `?milolibs=<name-of-milo-branch>`to your test URLs.
 
+## Loading Event Libraries
+Pages with an `event-id` load `event-libs` automatically. To register event blocks without an event ID, add `with-event-libs` with the exact value `true` to the page's Metadata block. Only pages with an event ID run event-page initialization, decoration, and delayed actions.
+
+When event-libs is active, `foundation: c2` selects the C2 event blocks and global event stylesheet; otherwise the classic event blocks are used. Registered event blocks can take precedence over same-named Bacom blocks. The `?eventlibs=` parameter selects a library build on supported preview and local hosts; it does not activate event-libs.
+
 ## Creating New Blocks
 When creating new blocks, first vet any requirements/author-experience in milo-community. There may be a way to acheive your goals with what currently exists in milo.
 
