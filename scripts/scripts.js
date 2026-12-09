@@ -120,8 +120,9 @@ const CONFIG = {
   htmlExclude: [
     /business\.adobe\.com\/(\w\w(_\w\w)?\/)?blog(\/.*)?/,
     /experience\.adobe\.com(\/.*)?/,
+    /coworker-teams\.adobe\.com(\/.*)?/,
   ],
-  useDotHtml: true,
+  useDotHtml: false,
   dynamicNavKey: 'bacom',
   stageDomainsMap: {
     'business.stage.adobe.com': {
