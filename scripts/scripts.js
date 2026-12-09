@@ -209,11 +209,21 @@ export function getMarketoLibs(location = window.location, getMetadata = null) {
   return branch.includes('--') ? `https://${branch}.aem.live/mkto` : `https://${branch}--da-marketo--adobecom.aem.live/mkto`;
 }
 
-const c2 = document.querySelector('meta[name="foundation"') || document.querySelector('meta[name="load-c2-styles"');
-
 (function loadStyles() {
-  const paths = [`${LIBS}/styles/styles.css`];
-  if (c2) STYLES.push('/styles/styles-c2.css');
+  const isC2 = document.querySelector('meta[name="foundation"]')?.content === 'c2';
+  const paths = [];
+  const miloStyles = isC2 ? `${LIBS}/c2/styles/styles.css` : `${LIBS}/styles/styles.css`;
+  const { pathname } = new URL(window.location);
+  const skin = document.querySelector('meta[name="skin"]')?.content;
+
+  if (skin) paths.push(`${LIBS}/styles/skins/${skin}.css`);
+  // resources/it-starts-with-adobe has a specific mix of styles
+  if (pathname.includes('it-starts-with-adobe')) {
+    paths.push(`${LIBS}/styles/styles.css`);
+    paths.push('/styles/styles-c2.css');
+  } else {
+    paths.push(miloStyles);
+  }
   if (STYLES) {
     paths.push(...(Array.isArray(STYLES) ? STYLES : [STYLES]));
   }
