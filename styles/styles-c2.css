@@ -1580,3 +1580,7 @@ span.hang-opening-quote {
     animation-range: entry 0% entry 70%, exit 50% exit 90%;
   }
 }
+
+.global-footer .language-dropdown .language-link {
+  color: inherit;
+}
