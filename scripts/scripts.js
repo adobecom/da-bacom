@@ -279,22 +279,21 @@ export const EVENT_LIBS = (() => {
   return `https://${branch}--event-libs--adobecom.aem.live/event-libs/${version}`;
 })();
 
-let eventsError;
-
 export async function loadPage() {
   const {
     loadArea, loadLana, setConfig, getConfig, createTag, getMetadata, getLocale, MILO_EVENTS,
-    loadScript,
+    loadScript, loadStyle: loadMiloStyle,
   } = await import(`${LIBS}/utils/utils.js`);
 
   let eventUtils;
+  let eventLibsError;
   const eventMD = getMetadata('event-id');
 
-  if (eventMD) {
+  if (eventMD || getMetadata('with-event-libs') === 'true') {
     try {
       eventUtils = await import(`${EVENT_LIBS}/libs.js`);
     } catch (e) {
-      eventsError = [`Could not import event-libs. ${e}`, { tags: 'event-libs' }];
+      eventLibsError = `Could not import event-libs. ${e}`;
     }
   }
 
@@ -317,27 +316,23 @@ export async function loadPage() {
     if (lastSection) lastSection.insertAdjacentElement('beforeend', a);
   }
 
-  let eventConfigItems;
-
+  const eventConfig = {};
   if (eventUtils) {
-    eventConfigItems = {
-      decorateArea: (area = document) => eventUtils?.decorateEvent(area),
-      externalLibs: [
-        {
-          base: EVENT_LIBS,
-          blocks: eventUtils.EVENT_BLOCKS, // or your custom EVENT_BLOCKS_OVERRIDE
-        },
-      ],
-    };
+    const isC2 = getMetadata('foundation') === 'c2';
+    const base = isC2 ? `${EVENT_LIBS}/c2` : EVENT_LIBS;
+    eventConfig.externalLibs = [{
+      base,
+      blocks: isC2 ? eventUtils.EVENT_BLOCKS_C2 : eventUtils.EVENT_BLOCKS,
+    }];
+    if (isC2) loadMiloStyle(`${base}/styles/c2-global.css`);
   }
 
   const locale = getLocale(CONFIG.locales);
-  const baseDecorateArea = eventConfigItems?.decorateArea;
-  const decorateArea = (area) => {
+  const decorateArea = (area = document) => {
     transformExlLinks(locale, area);
-    baseDecorateArea?.(area);
+    if (eventMD) eventUtils?.decorateEvent?.(area);
   };
-  setConfig({ ...CONFIG, ...eventConfigItems, decorateArea, miloLibs: LIBS });
+  setConfig({ ...CONFIG, ...eventConfig, decorateArea, miloLibs: LIBS });
 
   if (eventMD && eventUtils?.setEventConfig) eventUtils.setEventConfig({ cmsType: 'DA' }, CONFIG);
   if (eventMD && eventUtils?.decorateEvent) eventUtils.decorateEvent(document);
@@ -348,6 +343,7 @@ export async function loadPage() {
     endpoint: 'https://business.adobe.com/lana/ll',
     endpointStage: 'https://business.stage.adobe.com/lana/ll',
   });
+  if (eventLibsError) window.lana?.log(eventLibsError, { tags: 'event-libs', severity: 'error' });
   transformExlLinks(locale);
   injectMarqueePlayIcon(MILO_EVENTS);
 
@@ -427,7 +423,3 @@ loadPage();
   // eslint-disable-next-line import/no-cycle
   if (hasQE) import('./quick-edit.js').then((mod) => mod.default());
 })();
-
-if (eventsError) {
-  window.lana?.log([eventsError[0], eventsError[1]], { severity: 'error', tags: 'events' });
-}
