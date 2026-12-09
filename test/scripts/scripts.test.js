@@ -44,6 +44,55 @@ describe('Libs', () => {
   });
 });
 
+describe('Milo C2 CSS opt-in', () => {
+  const classic = '/libs/styles/styles.css';
+  const c2 = '/libs/c2/styles/styles.css';
+  const site = '/styles/styles.css';
+  const legacy = '/styles/styles-c2.css';
+  const cases = [
+    ['no metadata', {}, [classic, site], 'block'],
+    ['legacy foundation metadata', { foundation: 'c2' }, [classic, site, legacy], 'none'],
+    ['legacy load-c2-styles metadata even with a non-true CSS flag', { 'load-c2-styles': '', 'milo-c2-styles': 'TRUE' }, [classic, site, legacy], 'none'],
+    ['a non-true CSS flag alone', { 'milo-c2-styles': 'false' }, [classic, site], 'block'],
+    ['exact opt-in without foundation', { 'milo-c2-styles': 'true' }, [c2, site], 'block'],
+    ['exact opt-in with both legacy metadata keys', { 'milo-c2-styles': 'true', foundation: 'c2', 'load-c2-styles': '' }, [c2, site], 'none'],
+  ];
+
+  let head;
+  let frame;
+  before(async () => { head = await readFile({ path: '../../head.html' }); });
+  afterEach(() => frame?.remove());
+
+  cases.forEach(([label, metadata, sheets, footerLogoDisplay]) => {
+    it(`uses the expected preload and stylesheet order for ${label}`, async () => {
+      const tags = Object.entries(metadata).map(([name, value]) => `<meta name="${name}" content="${value}">`).join('');
+      const mock = encodeURIComponent(`
+        export const getMetadata = () => null;
+        export const getLocale = () => ({ ietf: 'en-US' });
+        export const setConfig = () => {};
+        export const loadLana = () => {};
+        export const loadArea = () => {};
+      `);
+      frame = document.createElement('iframe');
+      frame.srcdoc = `<!doctype html><head>${tags}
+        <script type="importmap">{"imports":{"/libs/utils/utils.js":"data:text/javascript,${mock}"}}</script>
+        ${head}</head><body><footer class="global-footer"><div class="feds-footer-logo"></div></footer></body>`;
+      const loaded = new Promise((resolve) => {
+        frame.addEventListener('load', resolve, { once: true });
+      });
+      document.body.append(frame);
+      await loaded;
+
+      const doc = frame.contentDocument;
+      const hrefs = (selector) => [...doc.head.querySelectorAll(selector)].map((link) => link.getAttribute('href'));
+      expect(hrefs('link[rel="preload"][as="style"]')).to.deep.equal([site, sheets[0]]);
+      expect(hrefs('link[rel="stylesheet"]')).to.deep.equal(sheets);
+      expect(doc.head.querySelector('meta[name="foundation"]')?.content).to.equal(metadata.foundation);
+      expect(frame.contentWindow.getComputedStyle(doc.querySelector('.feds-footer-logo')).display).to.equal(footerLogoDisplay);
+    });
+  });
+});
+
 const marqueeByDeviceBody = await readFile({ path: './mocks/marquee-by-device.html' });
 const heroMarqueeByDeviceBody = await readFile({ path: './mocks/hero-marquee-by-device.html' });
 

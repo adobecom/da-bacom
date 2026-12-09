@@ -20,8 +20,9 @@
     const miloUtils = document.createElement('link');
     const miloDecorate = document.createElement('link');
 
+    const miloC2Styles = document.head.querySelector('meta[name="milo-c2-styles"]')?.content === 'true';
     miloStyles.setAttribute('as', 'style');
-    miloStyles.setAttribute('href', `${libs}/styles/styles.css`);
+    miloStyles.setAttribute('href', `${libs}${miloC2Styles ? '/c2' : ''}/styles/styles.css`);
 
     [miloUtils, miloDecorate].forEach((tag) => {
       tag.setAttribute('crossorigin', 'true');
