@@ -2,7 +2,7 @@ import { expect } from '@esm-bundle/chai';
 import sinon from 'sinon';
 import * as scripts from '../../scripts/scripts.js';
 
-const { buildAutoBlocks } = scripts;
+const { buildBlogArticleHeader } = scripts;
 
 describe('Blog article auto-blocking', () => {
   let metadata;
@@ -42,7 +42,7 @@ describe('Blog article auto-blocking', () => {
     const title = document.querySelector('main h1');
     const picture = document.querySelector('main picture');
 
-    await buildAutoBlocks();
+    await buildBlogArticleHeader();
 
     const header = document.querySelector('main .article-header');
     expect(header).to.exist;
@@ -52,7 +52,7 @@ describe('Blog article auto-blocking', () => {
   });
 
   it('does not include the authored category in the header', async () => {
-    await buildAutoBlocks();
+    await buildBlogArticleHeader();
 
     const header = document.querySelector('main .article-header');
     expect(header).to.exist;
@@ -64,7 +64,7 @@ describe('Blog article auto-blocking', () => {
       <a href="https://video.tv.adobe.com/v/332632">Watch the featured video</a>`;
     const video = document.querySelector('main a');
 
-    await buildAutoBlocks();
+    await buildBlogArticleHeader();
 
     const header = document.querySelector('main .article-header');
     expect(header).to.exist;
@@ -75,7 +75,7 @@ describe('Blog article auto-blocking', () => {
   it('returns safely when there is no main element', async () => {
     document.body.innerHTML = '';
 
-    await buildAutoBlocks();
+    await buildBlogArticleHeader();
 
     expect(document.querySelector('.article-header')).not.to.exist;
     expect(window.lana.log.called).to.be.false;
@@ -86,7 +86,7 @@ describe('Blog article auto-blocking', () => {
     const querySelector = sinon.stub(document.querySelector('main'), 'querySelector').callThrough();
     querySelector.withArgs('h1').throws(error);
 
-    await buildAutoBlocks();
+    await buildBlogArticleHeader();
 
     expect(window.lana.log.calledOnce).to.be.true;
     expect(window.lana.log.firstCall.args[0]).to.include(error.message);
