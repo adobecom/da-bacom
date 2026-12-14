@@ -25,6 +25,7 @@ export default class BlogArticle {
       const doc = new DOMParser().parseFromString(html, 'text/html');
       return {
         hasAuthoredHeader: Boolean(doc.querySelector('main .article-header, main .blog-header')),
+        hasAuthoredRecommendations: Boolean(doc.querySelector('main .recommended-articles')),
         title: doc.querySelector('main h1')?.textContent.trim(),
         author: doc.querySelector('meta[name="author"]')?.content || 'Adobe Communications Team',
         date: doc.querySelector('meta[name="publication-date"]')?.content,

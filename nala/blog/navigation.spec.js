@@ -5,7 +5,7 @@ module.exports = {
       tcid: 'BLOG-05',
       name: '@blog-region-menu',
       path: '/blog/drafts/jsandlan/10-dam-good-reasons-to-attend-adobe-summit',
-      description: 'The language menu exposes the legacy language choices and updates its expanded state when opened and closed.',
+      description: 'The language menu opens, exposes the legacy language choices and closes on desktop and mobile.',
       tags: '@blog @bacom @smoke @regression @bacomSmoke',
       languages: [
         'English (Australia)',
@@ -24,7 +24,7 @@ module.exports = {
       tcid: 'BLOG-06',
       name: '@blog-region-navigation',
       path: '/blog/drafts/jsandlan/10-dam-good-reasons-to-attend-adobe-summit',
-      description: 'Selecting Japanese loads a successful destination within the Japanese blog.',
+      description: 'Selecting Japanese loads a successful Japanese blog destination or the locale homepage fallback.',
       tags: '@blog @bacom @smoke @regression',
     },
     {

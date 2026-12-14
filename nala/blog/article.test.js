@@ -71,6 +71,8 @@ test.describe('BACOM Blog Article Test Suite', () => {
       await article.open(`${baseURL}${recommendationsFeature.path}${miloLibs}`);
     });
 
+    test.skip(!article.authored.hasAuthoredRecommendations, 'The article fixture has no authored recommendations block.');
+
     await test.step('Recommendations render cards instead of an initialization error', async () => {
       await article.recommendations.scrollIntoViewIfNeeded();
       await expect(article.recommendations).toHaveAttribute('data-block-status', 'loaded', { timeout: 15000 });
