@@ -7,11 +7,11 @@ const miloLibs = process.env.MILO_LIBS || '';
 
 test.describe('BACOM Blog Link Comparison Reports', () => {
   const [feature] = features;
-  test.skip(process.env.BLOG_COMPARISONS !== '1', 'Set BLOG_COMPARISONS=1 to run the full legacy comparison inventory.');
   test.setTimeout(60000);
 
   for (const [index, path] of feature.paths.entries()) {
-    test(`${feature.name} ${index + 1}: ${path} ${feature.tags}`, async ({ page, baseURL }, testInfo) => {
+    test(`${feature.name} ${index + 1} ${feature.tags}`, async ({ page, baseURL }, testInfo) => {
+      testInfo.annotations.push({ type: 'path', description: path });
       const comparison = new BlogComparison(page);
       const baseline = await comparison.readLinks(new URL(path, BASE_URLS.main).href);
       const target = await comparison.readLinks(new URL(`${path}${miloLibs}`, baseURL).href);
@@ -31,7 +31,6 @@ test.describe('BACOM Blog Link Comparison Reports', () => {
 
 test.describe('BACOM Blog Visual Comparison Reports', () => {
   const [, feature] = features;
-  test.skip(process.env.BLOG_COMPARISONS !== '1', 'Set BLOG_COMPARISONS=1 to run the legacy visual comparison inventory.');
   test.setTimeout(90000);
 
   for (const { name, path } of feature.pages) {
