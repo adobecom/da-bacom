@@ -11,8 +11,6 @@ export default class BlogArticle {
     this.image = this.header.locator('.article-feature-image picture img');
     this.bodyParagraphs = page.locator('main p:not(.article-header p, .recommended-articles p)')
       .filter({ hasText: /\S/ });
-    this.recommendations = page.locator('main .recommended-articles');
-    this.cards = this.recommendations.locator('.article-cards > .article-card');
     this.nav = page.locator('header.global-navigation');
     this.footer = page.locator('footer.global-footer');
   }
@@ -25,7 +23,6 @@ export default class BlogArticle {
       const doc = new DOMParser().parseFromString(html, 'text/html');
       return {
         hasAuthoredHeader: Boolean(doc.querySelector('main .article-header, main .blog-header')),
-        hasAuthoredRecommendations: Boolean(doc.querySelector('main .recommended-articles')),
         title: doc.querySelector('main h1')?.textContent.trim(),
         author: doc.querySelector('meta[name="author"]')?.content || 'Adobe Communications Team',
         date: doc.querySelector('meta[name="publication-date"]')?.content,

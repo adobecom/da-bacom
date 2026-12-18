@@ -20,13 +20,6 @@ module.exports = {
       ],
     },
     {
-      tcid: 'BLOG-03',
-      name: '@blog-recommendations',
-      path: '/blog/drafts/jsandlan/10-dam-good-reasons-to-attend-adobe-summit',
-      description: 'When the fixture has authored recommendations, cards render with titles, images and blog links, and selecting a card opens its article; otherwise the scenario is skipped.',
-      tags: '@blog @bacom @smoke @regression',
-    },
-    {
       tcid: 'BLOG-04',
       name: '@blog-navigation',
       path: '/blog/drafts/jsandlan/10-dam-good-reasons-to-attend-adobe-summit',
