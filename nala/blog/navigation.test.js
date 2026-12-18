@@ -12,7 +12,7 @@ test.describe('BACOM Blog Navigation Test Suite', () => {
     test(`${regionFeature.name} ${viewport.name} ${regionFeature.tags}`, async ({ page, baseURL }) => {
       const navigation = new BlogNavigation(page);
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await navigation.open(`${baseURL}${regionFeature.path}${miloLibs}`);
+      await navigation.open(new URL(`${regionFeature.path}${miloLibs}`, baseURL).href);
 
       await test.step('Open the language menu and verify its options', async () => {
         await navigation.openRegionMenu();
@@ -34,7 +34,7 @@ test.describe('BACOM Blog Navigation Test Suite', () => {
 
   test(`${regionalNavigationFeature.name} ${regionalNavigationFeature.tags}`, async ({ page, baseURL }) => {
     const navigation = new BlogNavigation(page);
-    await navigation.open(`${baseURL}${regionalNavigationFeature.path}${miloLibs}`);
+    await navigation.open(new URL(`${regionalNavigationFeature.path}${miloLibs}`, baseURL).href);
     await navigation.openRegionMenu();
 
     await test.step('Selecting Japanese opens a successful Japanese destination or locale fallback', async () => {
@@ -55,7 +55,7 @@ test.describe('BACOM Blog Navigation Test Suite', () => {
 
   test(`${signInFeature.name} ${signInFeature.tags}`, async ({ page, baseURL }) => {
     const navigation = new BlogNavigation(page);
-    await navigation.open(`${baseURL}${signInFeature.path}${miloLibs}`);
+    await navigation.open(new URL(`${signInFeature.path}${miloLibs}`, baseURL).href);
     await navigation.openMainMenu();
 
     await test.step('Open the sign-in dropdown', async () => {
@@ -76,7 +76,7 @@ test.describe('BACOM Blog Navigation Test Suite', () => {
 
   test(`${menuFeature.name} ${menuFeature.tags}`, async ({ page, baseURL }) => {
     const navigation = new BlogNavigation(page);
-    await navigation.open(`${baseURL}${menuFeature.path}${miloLibs}`);
+    await navigation.open(new URL(`${menuFeature.path}${miloLibs}`, baseURL).href);
     await navigation.openMainMenu();
 
     await test.step('Open the Industries menu', async () => {
@@ -93,7 +93,7 @@ test.describe('BACOM Blog Navigation Test Suite', () => {
 
   test(`${brandFeature.name} ${brandFeature.tags}`, async ({ page, baseURL }) => {
     const navigation = new BlogNavigation(page);
-    await navigation.open(`${baseURL}${brandFeature.path}${miloLibs}`);
+    await navigation.open(new URL(`${brandFeature.path}${miloLibs}`, baseURL).href);
 
     await test.step('Follow the Adobe for Business brand link', async () => {
       await navigation.followLink(navigation.brand);
@@ -102,7 +102,7 @@ test.describe('BACOM Blog Navigation Test Suite', () => {
 
   test(`${ctaFeature.name} ${ctaFeature.tags}`, async ({ page, baseURL }) => {
     const navigation = new BlogNavigation(page);
-    await navigation.open(`${baseURL}${ctaFeature.path}${miloLibs}`);
+    await navigation.open(new URL(`${ctaFeature.path}${miloLibs}`, baseURL).href);
     await navigation.openMainMenu();
 
     await test.step('Follow the primary header CTA', async () => {

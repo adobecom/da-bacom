@@ -10,7 +10,7 @@ test.describe('BACOM Blog Article Test Suite', () => {
     const article = new BlogArticle(page);
 
     await test.step('Go to the blog article using the existing Nala base URL', async () => {
-      await article.open(`${baseURL}${feature.path}${miloLibs}`);
+      await article.open(new URL(`${feature.path}${miloLibs}`, baseURL).href);
     });
 
     await test.step('The automatic header preserves authored article information', async () => {
@@ -36,7 +36,7 @@ test.describe('BACOM Blog Article Test Suite', () => {
 
       await test.step(`Open the blog article at the ${viewport.name} viewport`, async () => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
-        await article.open(`${baseURL}${contentFeature.path}${miloLibs}`);
+        await article.open(new URL(`${contentFeature.path}${miloLibs}`, baseURL).href);
       });
 
       await test.step('The featured image loads successfully', async () => {
@@ -68,7 +68,7 @@ test.describe('BACOM Blog Article Test Suite', () => {
     const article = new BlogArticle(page);
 
     await test.step('Go to the blog article using the existing Nala base URL', async () => {
-      await article.open(`${baseURL}${navigationFeature.path}${miloLibs}`);
+      await article.open(new URL(`${navigationFeature.path}${miloLibs}`, baseURL).href);
     });
 
     for (const [name, block] of [['navigation', article.nav], ['footer', article.footer]]) {
